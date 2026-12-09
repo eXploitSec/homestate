@@ -5,7 +5,6 @@ public OnPlayerConnect(playerid)
 {
     Account_ResetData(playerid);
     PlayerIdleSeconds[playerid] = 0;
-    PlayerIdleTimer[playerid] = SetTimerEx("OnPlayerIdleCheck", 1000, true, "i", playerid);
 
     TogglePlayerSpectating(playerid, true);
     Account_CheckUCP(playerid);
@@ -38,6 +37,9 @@ public OnPlayerSpawn(playerid)
     if(!PlayerData[playerid][pLogged]) return Kick(playerid);
 
     PlayerIdleSeconds[playerid] = 0;
+    if(PlayerIdleTimer[playerid] == 0)
+        PlayerIdleTimer[playerid] = SetTimerEx("OnPlayerIdleCheck", 1000, true, "i", playerid);
+
     Leveling_StartTimer(playerid);
     SetPlayerSkin(playerid, PlayerData[playerid][pSkin]);
     SetPlayerHealth(playerid, PlayerData[playerid][pHealth]);
@@ -102,7 +104,15 @@ public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
 forward OnPlayerIdleCheck(playerid);
 public OnPlayerIdleCheck(playerid)
 {
-    if(!IsPlayerConnected(playerid) || !PlayerData[playerid][pLogged]) return 0;
+    if(!IsPlayerConnected(playerid) || !PlayerData[playerid][pLogged])
+    {
+        if(PlayerIdleTimer[playerid] != 0)
+        {
+            KillTimer(PlayerIdleTimer[playerid]);
+            PlayerIdleTimer[playerid] = 0;
+        }
+        return 0;
+    }
 
     new keys, updown, leftright;
     GetPlayerKeys(playerid, keys, updown, leftright);

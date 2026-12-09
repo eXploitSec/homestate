@@ -2,7 +2,7 @@ stock ReturnRPName(playerid)
 {
     new name[MAX_PLAYER_NAME];
     GetPlayerName(playerid, name, sizeof(name));
-    
+
     for(new i = 0; name[i] != '\0'; i++)
     {
         if(name[i] == '_') name[i] = ' ';
@@ -12,12 +12,13 @@ stock ReturnRPName(playerid)
 
 stock ProxDetector(Float:radi, playerid, const string[], col1, col2, col3, col4, col5)
 {
+    if(radi <= 0.0) return 0;
+
     new Float:posx, Float:posy, Float:posz;
-    new Float:oldposx, Float:oldposy, Float:oldposz;
-    new Float:tempposx, Float:tempposy, Float:tempposz;
-    
-    GetPlayerPos(playerid, oldposx, oldposy, oldposz);
-    
+    new Float:sourcex, Float:sourcey, Float:sourcez;
+
+    GetPlayerPos(playerid, sourcex, sourcey, sourcez);
+
     foreach(new i : Player)
     {
         if(!PlayerData[i][pLogged]) continue;
@@ -25,19 +26,21 @@ stock ProxDetector(Float:radi, playerid, const string[], col1, col2, col3, col4,
         if(GetPlayerInterior(i) != GetPlayerInterior(playerid)) continue;
 
         GetPlayerPos(i, posx, posy, posz);
-        tempposx = (oldposx - posx);
-        tempposy = (oldposy - posy);
-        tempposz = (oldposz - posz);
 
-        if(((tempposx < radi/16) && (tempposx > -radi/16)) && ((tempposy < radi/16) && (tempposy > -radi/16)) && ((tempposz < radi/16) && (tempposz > -radi/16)))
+        new Float:dx = sourcex - posx;
+        new Float:dy = sourcey - posy;
+        new Float:dz = sourcez - posz;
+        new Float:distance = floatsqroot((dx * dx) + (dy * dy) + (dz * dz));
+
+        if(distance < radi / 16.0)
             SendClientMessage(i, col1, string);
-        else if(((tempposx < radi/8) && (tempposx > -radi/8)) && ((tempposy < radi/8) && (tempposy > -radi/8)) && ((tempposz < radi/8) && (tempposz > -radi/8)))
+        else if(distance < radi / 8.0)
             SendClientMessage(i, col2, string);
-        else if(((tempposx < radi/4) && (tempposx > -radi/4)) && ((tempposy < radi/4) && (tempposy > -radi/4)) && ((tempposz < radi/4) && (tempposz > -radi/4)))
+        else if(distance < radi / 4.0)
             SendClientMessage(i, col3, string);
-        else if(((tempposx < radi/2) && (tempposx > -radi/2)) && ((tempposy < radi/2) && (tempposy > -radi/2)) && ((tempposz < radi/2) && (tempposz > -radi/2)))
+        else if(distance < radi / 2.0)
             SendClientMessage(i, col4, string);
-        else if(((tempposx < radi) && (tempposx > -radi)) && ((tempposy < radi) && (tempposy > -radi)) && ((tempposz < radi) && (tempposz > -radi)))
+        else if(distance < radi)
             SendClientMessage(i, col5, string);
     }
     return 1;
@@ -47,15 +50,15 @@ stock FormatMoney(amount)
 {
     new str[32];
     format(str, sizeof(str), "%d", amount);
-    
+
     new len = strlen(str);
     new start = (amount < 0) ? 1 : 0;
-    
+
     for(new i = len - 3; i > start; i -= 3)
     {
         strins(str, ",", i);
     }
-    
+
     if(amount < 0)
     {
         strins(str, "$", 1);

@@ -60,7 +60,7 @@ public OnPlayerInjuredTick(playerid)
         return 0;
     }
 
-    if(GetPlayerAnimationIndex(playerid) != 386)
+    if(!IsPlayerInAnyVehicle(playerid) && GetPlayerAnimationIndex(playerid) == 0)
     {
         ApplyAnimation(playerid, "CRACK", "crckdeth2", 4.1, true, false, false, true, 0, SYNC_ALL);
     }
@@ -104,6 +104,7 @@ CMD:acceptdeath(playerid, params[])
     SetPlayerFacingAngle(playerid, 270.0);
     SetPlayerInterior(playerid, 0);
     SetPlayerVirtualWorld(playerid, 0);
+    Account_SaveCharacter(playerid);
 
     SendClientMessage(playerid, COLOR_GREEN, "[HOSPITAL] Kamu telah mendapatkan perawatan darurat di All Saints General Hospital.");
     return 1;

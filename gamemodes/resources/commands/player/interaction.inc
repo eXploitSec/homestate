@@ -17,7 +17,9 @@ CMD:pay(playerid, params[])
 
     new Float:tx, Float:ty, Float:tz;
     GetPlayerPos(targetid, tx, ty, tz);
-    if(!IsPlayerInRangeOfPoint(playerid, 5.0, tx, ty, tz) || GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid))
+    if(!IsPlayerInRangeOfPoint(playerid, 5.0, tx, ty, tz)
+        || GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid)
+        || GetPlayerInterior(playerid) != GetPlayerInterior(targetid))
         return SendClientMessage(playerid, COLOR_RED, "[ERROR] Anda terlalu jauh dari pemain tersebut.");
 
     if(!IsPlayerInAnyVehicle(playerid))
@@ -55,9 +57,14 @@ CMD:showid(playerid, params[])
     if(!IsPlayerConnected(targetid) || !PlayerData[targetid][pLogged])
         return SendClientMessage(playerid, COLOR_RED, "[ERROR] Pemain tidak ditemukan.");
 
+    if(targetid == playerid)
+        return SendClientMessage(playerid, COLOR_RED, "[ERROR] Anda tidak bisa menunjukkan ID kepada diri sendiri.");
+
     new Float:tx, Float:ty, Float:tz;
     GetPlayerPos(targetid, tx, ty, tz);
-    if(!IsPlayerInRangeOfPoint(playerid, 5.0, tx, ty, tz) || GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid))
+    if(!IsPlayerInRangeOfPoint(playerid, 5.0, tx, ty, tz)
+        || GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid)
+        || GetPlayerInterior(playerid) != GetPlayerInterior(targetid))
         return SendClientMessage(playerid, COLOR_RED, "[ERROR] Anda terlalu jauh dari pemain tersebut.");
 
     if(!IsPlayerInAnyVehicle(playerid))
@@ -105,7 +112,9 @@ CMD:frisk(playerid, params[])
 
     new Float:tx, Float:ty, Float:tz;
     GetPlayerPos(targetid, tx, ty, tz);
-    if(!IsPlayerInRangeOfPoint(playerid, 3.0, tx, ty, tz) || GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid))
+    if(!IsPlayerInRangeOfPoint(playerid, 3.0, tx, ty, tz)
+        || GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid)
+        || GetPlayerInterior(playerid) != GetPlayerInterior(targetid))
         return SendClientMessage(playerid, COLOR_RED, "[ERROR] Anda terlalu jauh dari pemain tersebut.");
 
     ApplyAnimation(playerid, "POLICE", "plc_drgbst_01", 4.1, false, false, false, false, 0, SYNC_ALL);

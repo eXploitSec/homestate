@@ -39,6 +39,8 @@ Account_ResetData(playerid)
     PlayerData[playerid][pInterior] = 0;
     PlayerData[playerid][pVirtualWorld] = 0;
     PlayerData[playerid][pAdminDuty] = false;
+    PlayerData[playerid][pInjured] = false;
+    PlayerData[playerid][pInjuredTime] = 0;
     return 1;
 }
 
@@ -135,6 +137,8 @@ public OnUCPPasswordVerified(playerid, bool:success)
 
 Account_LoadCharacters(playerid)
 {
+    if(!IsPlayerConnected(playerid) || UCPData[playerid][uID] == 0) return 0;
+
     new query[160];
     mysql_format(g_SQL, query, sizeof(query), "SELECT id, char_name FROM characters WHERE ucp_id = %d LIMIT %d", UCPData[playerid][uID], MAX_UCP_CHARACTERS);
     mysql_tquery(g_SQL, query, "OnCharactersLoaded", "i", playerid);
@@ -150,6 +154,7 @@ public OnCharactersLoaded(playerid)
     UCPData[playerid][uCharCount] = rows;
 
     new dialogStr[512], line[64];
+    dialogStr[0] = '\0';
     for(new i = 0; i < MAX_UCP_CHARACTERS; i++)
     {
         if(i < rows)
@@ -173,11 +178,13 @@ public OnCharactersLoaded(playerid)
 
 Account_SelectCharacter(playerid, slot)
 {
+    if(slot < 0 || slot >= MAX_UCP_CHARACTERS) return 0;
+
     new charId = UCPData[playerid][uCharIDs][slot];
     if(charId == 0) return 0;
 
     new query[160];
-    mysql_format(g_SQL, query, sizeof(query), "SELECT * FROM characters WHERE id = %d LIMIT 1", charId);
+    mysql_format(g_SQL, query, sizeof(query), "SELECT * FROM characters WHERE id = %d AND ucp_id = %d LIMIT 1", charId, UCPData[playerid][uID]);
     mysql_tquery(g_SQL, query, "OnCharacterDataLoaded", "i", playerid);
     return 1;
 }
@@ -199,12 +206,12 @@ public OnCharacterDataLoaded(playerid)
     cache_get_value_name_int(0, "bank", PlayerData[playerid][pBank]);
     cache_get_value_name_int(0, "skin", PlayerData[playerid][pSkin]);
     cache_get_value_name_float(0, "health", PlayerData[playerid][pHealth]);
-    
+
     new injured;
     cache_get_value_name_int(0, "injured", injured);
     cache_get_value_name_int(0, "injured_time", PlayerData[playerid][pInjuredTime]);
     PlayerData[playerid][pInjured] = (injured == 1);
-    
+
     cache_get_value_name_float(0, "armor", PlayerData[playerid][pArmor]);
     cache_get_value_name_float(0, "pos_x", PlayerData[playerid][pPosX]);
     cache_get_value_name_float(0, "pos_y", PlayerData[playerid][pPosY]);
@@ -236,11 +243,11 @@ Account_SaveCharacter(playerid)
 
     new query[600];
     mysql_format(g_SQL, query, sizeof(query),
-        "UPDATE characters SET level=%d, play_minutes=%d, money=%d, bank=%d, skin=%d, health=%.2f, armor=%.2f, pos_x=%.4f, pos_y=%.4f, pos_z=%.4f, pos_a=%.4f, interior=%d, virtual_world=%d, injured=%d, injured_time=%d WHERE id=%d",
+        "UPDATE characters SET level=%d, play_minutes=%d, money=%d, bank=%d, skin=%d, health=%.2f, armor=%.2f, pos_x=%.4f, pos_y=%.4f, pos_z=%.4f, pos_a=%.4f, interior=%d, virtual_world=%d, injured=%d, injured_time=%d WHERE id=%d AND ucp_id=%d",
         PlayerData[playerid][pLevel], PlayerData[playerid][pPlayMinutes], PlayerData[playerid][pMoney], PlayerData[playerid][pBank], PlayerData[playerid][pSkin],
         PlayerData[playerid][pHealth], PlayerData[playerid][pArmor], PlayerData[playerid][pPosX], PlayerData[playerid][pPosY], PlayerData[playerid][pPosZ],
         PlayerData[playerid][pPosA], PlayerData[playerid][pInterior], PlayerData[playerid][pVirtualWorld],
-        (PlayerData[playerid][pInjured] ? 1 : 0), PlayerData[playerid][pInjuredTime], PlayerData[playerid][pID]
+        (PlayerData[playerid][pInjured] ? 1 : 0), PlayerData[playerid][pInjuredTime], PlayerData[playerid][pID], UCPData[playerid][uID]
     );
     mysql_tquery(g_SQL, query);
     return 1;
@@ -274,7 +281,12 @@ stock IsValidBirthDate(const date[])
     if(d < 1 || d > 31) return 0;
     if(m < 1 || m > 12) return 0;
     if(y < 1950 || y > 2008) return 0;
-    return 1;
+
+    new maxDays = 31;
+    if(m == 4 || m == 6 || m == 9 || m == 11) maxDays = 30;
+    else if(m == 2)
+        maxDays = ((y % 400 == 0) || (y % 4 == 0 && y % 100 != 0)) ? 29 : 28;
+    return (d <= maxDays);
 }
 
 forward KickPlayerDelayed(playerid);
@@ -286,6 +298,8 @@ public KickPlayerDelayed(playerid)
 
 hook OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 {
+    if(!IsPlayerConnected(playerid)) return 0;
+
     switch(dialogid)
     {
         case DIALOG_UCP_VERIFY_KEY:
@@ -346,6 +360,9 @@ hook OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
         case DIALOG_CHAR_SELECT:
         {
             if(!response) return Kick(playerid);
+
+            if(listitem < 0 || listitem >= MAX_UCP_CHARACTERS)
+                return 1;
 
             if(UCPData[playerid][uCharIDs][listitem] != 0)
             {
@@ -456,6 +473,8 @@ hook OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
         case DIALOG_CHAR_CREATE_GENDER:
         {
             if(!response) return Account_LoadCharacters(playerid);
+            if(listitem != 0 && listitem != 1)
+                return 1;
 
             new gender = listitem + 1;
             new skin = (gender == 1) ? 299 : 192;
@@ -499,6 +518,13 @@ forward OnCharacterCreated(playerid);
 public OnCharacterCreated(playerid)
 {
     if(!IsPlayerConnected(playerid)) return 0;
+
+    if(mysql_errno(g_SQL) != 0)
+    {
+        SendClientMessage(playerid, COLOR_RED, "[CHARACTER] Gagal membuat character. Silakan coba lagi.");
+        Account_LoadCharacters(playerid);
+        return 1;
+    }
 
     SendClientMessage(playerid, COLOR_GREEN, "[CHARACTER] Character baru berhasil dibuat! Silakan pilih character kamu.");
     Account_LoadCharacters(playerid);

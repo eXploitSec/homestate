@@ -38,8 +38,11 @@ CMD:id(playerid, params[])
     if(sscanf(params, "u", targetid))
         return SendClientMessage(playerid, COLOR_GREY, "Usage: /id [Player ID/Name]");
 
-    if(!IsPlayerConnected(targetid))
+    if(!IsPlayerConnected(targetid) || !PlayerData[targetid][pLogged])
         return SendClientMessage(playerid, COLOR_RED, "[ERROR] Player tidak ditemukan atau sedang offline.");
+
+    new genderStr[16];
+    format(genderStr, sizeof(genderStr), (PlayerData[targetid][pGender] == 1) ? ("Male") : ("Female"));
 
     new str[350];
     format(str, sizeof(str),
@@ -49,13 +52,14 @@ CMD:id(playerid, params[])
         "{FFFFFF}Gender\t{FFFFFF}%s\n"\
         "{FFFFFF}Date of Birth\t{FFFFFF}%s\n"\
         "{FFFFFF}Height / Weight\t{FFFFFF}%d cm / %d kg",
-        PlayerData[playerid][pID],
-        ReturnRPName(playerid),
+        PlayerData[targetid][pID],
+        ReturnRPName(targetid),
         genderStr,
-        PlayerData[playerid][pBirthDate],
-        PlayerData[playerid][pHeight], PlayerData[playerid][pWeight]
+        PlayerData[targetid][pBirthDate],
+        PlayerData[targetid][pHeight], PlayerData[targetid][pWeight]
     );
 
+    ShowPlayerDialog(playerid, DIALOG_UNUSED, DIALOG_STYLE_TABLIST_HEADERS, "Citizen ID Card", str, "Close", "");
     return 1;
 }
 
