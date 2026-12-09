@@ -1,6 +1,7 @@
 #include "incharacter-chat.inc"
 #include "general.inc"
 #include "interaction.inc"
+#include "economy.inc"
 #include "vehicles.inc"
 #include "property.inc"
 #include "jobs.inc"

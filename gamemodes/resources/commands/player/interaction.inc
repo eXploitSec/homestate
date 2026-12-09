@@ -15,6 +15,9 @@ CMD:pay(playerid, params[])
     if(amount < 1 || amount > PlayerData[playerid][pMoney])
         return SendClientMessage(playerid, COLOR_RED, "[ERROR] Jumlah uang tidak valid atau uang tunai Anda tidak mencukupi.");
 
+    if(PlayerData[targetid][pMoney] > 2147483647 - amount)
+        return SendClientMessage(playerid, COLOR_RED, "[ERROR] Uang tunai penerima mencapai batas maksimum.");
+
     new Float:tx, Float:ty, Float:tz;
     GetPlayerPos(targetid, tx, ty, tz);
     if(!IsPlayerInRangeOfPoint(playerid, 5.0, tx, ty, tz)
@@ -33,6 +36,8 @@ CMD:pay(playerid, params[])
 
     GivePlayerMoney(playerid, -amount);
     GivePlayerMoney(targetid, amount);
+    Account_SaveCharacter(playerid);
+    Account_SaveCharacter(targetid);
 
     new str[144];
     format(str, sizeof(str), "* %s mengambil sejumlah uang dan memberikannya kepada %s.", ReturnRPName(playerid), ReturnRPName(targetid));

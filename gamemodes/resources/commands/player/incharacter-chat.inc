@@ -76,10 +76,10 @@ CMD:pm(playerid, params[])
         return SendClientMessage(playerid, COLOR_RED, "[ERROR] Kamu tidak bisa mengirim PM ke diri sendiri.");
 
     new str[160];
-    format(str, sizeof(str), "(( PM sent to %s [%d]: %s ))", ReturnRPName(targetid), targetid, msg);
+    format(str, sizeof(str), "(( PM ke %s [%d]: %s ))", ReturnRPName(targetid), targetid, msg);
     SendClientMessage(playerid, COLOR_YELLOW, str);
 
-    format(str, sizeof(str), "(( PM from %s [%d]: %s ))", ReturnRPName(playerid), playerid, msg);
+    format(str, sizeof(str), "(( PM dari %s [%d]: %s ))", ReturnRPName(playerid), playerid, msg);
     SendClientMessage(targetid, COLOR_YELLOW, str);
     return 1;
 }

@@ -107,7 +107,7 @@ CMD:report(playerid, params[])
 
     foreach(new i : Player)
     {
-        if(UCPData[i][uAdmin] > ADMIN_NONE)
+        if(PlayerData[i][pLogged] && UCPData[i][uAdmin] > ADMIN_NONE)
         {
             SendClientMessage(i, COLOR_RED, str);
             count++;
@@ -130,7 +130,7 @@ CMD:admins(playerid, params[])
 
     foreach(new i : Player)
     {
-        if(UCPData[i][uAdmin] > ADMIN_NONE)
+        if(PlayerData[i][pLogged] && UCPData[i][uAdmin] > ADMIN_NONE)
         {
             format(line, sizeof(line), ""EMBED_WHITE"[%d] %s\t"EMBED_YELLOW"Admin Lv.%d\t%s\n",
                 i,
@@ -154,7 +154,7 @@ CMD:help(playerid, params[])
 {
     CheckLogged(playerid);
 
-    new str[750];
+    new str[900];
     strcat(str, ""EMBED_YELLOW"Command\t"EMBED_YELLOW"Description\n");
     strcat(str, ""EMBED_WHITE"/me [action]\t"EMBED_GREY"Menjelaskan aksi fisik character\n");
     strcat(str, ""EMBED_WHITE"/do [situation]\t"EMBED_GREY"Menjelaskan kondisi sekitar (RP)\n");
@@ -163,9 +163,13 @@ CMD:help(playerid, params[])
     strcat(str, ""EMBED_WHITE"/b [text]\t"EMBED_GREY"Local OOC chat\n");
     strcat(str, ""EMBED_WHITE"/pm [id] [text]\t"EMBED_GREY"Private message OOC ke player\n");
     strcat(str, ""EMBED_WHITE"/stats\t"EMBED_GREY"Melihat detail statistik character\n");
+    strcat(str, ""EMBED_WHITE"/id [id]\t"EMBED_GREY"Melihat kartu identitas player\n");
     strcat(str, ""EMBED_WHITE"/time\t"EMBED_GREY"Mengecek jam server saat ini\n");
     strcat(str, ""EMBED_WHITE"/stopanim (/sa)\t"EMBED_GREY"Menghentikan gerakan animasi\n");
-    strcat(str, ""EMBED_WHITE"/pay [id] [amount]\t"EMBED_GREY"Memberikan cash money ke player\n");
+    strcat(str, ""EMBED_WHITE"/balance\t"EMBED_GREY"Melihat saldo bank dan uang tunai\n");
+    strcat(str, ""EMBED_WHITE"/deposit [jumlah]\t"EMBED_GREY"Menyetor uang tunai ke bank\n");
+    strcat(str, ""EMBED_WHITE"/withdraw [jumlah]\t"EMBED_GREY"Menarik uang dari bank\n");
+    strcat(str, ""EMBED_WHITE"/pay [id] [jumlah]\t"EMBED_GREY"Memberikan uang tunai ke player\n");
     strcat(str, ""EMBED_WHITE"/showid [id]\t"EMBED_GREY"Menunjukkan ID Card ke player\n");
     strcat(str, ""EMBED_WHITE"/frisk [id]\t"EMBED_GREY"Menggeledah barang bawaan player\n");
     strcat(str, ""EMBED_WHITE"/report [text]\t"EMBED_GREY"Mengirim laporan ke staff online");
